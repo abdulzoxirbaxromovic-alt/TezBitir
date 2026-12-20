@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TezBitir — Hamma uchun qulay hujjat va hisob-kitob sayti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config={theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','sans-serif']},colors:{ink:'#1E293B',muted:'#64748B',brand:'#2563EB'}}}};
+  </script>
+  <style>
+    body{background:linear-gradient(145deg,#EEF2F8 0%,#E3EAF4 100%);color:#1E293B;min-height:100vh}
+    .card-3d{background:linear-gradient(180deg,#FFF 0%,#F8FAFC 100%);border:1.5px solid #E2E8F0;border-bottom:5px solid #CBD5E1;border-radius:1.5rem;box-shadow:0 14px 30px -10px rgba(30,41,59,.1),inset 0 2px 0 #FFF;transition:.18s}
+    .bento-3d:hover{transform:translateY(-4px);border-color:#93C5FD;border-bottom-color:#3B82F6;box-shadow:0 20px 35px -10px rgba(37,99,235,.18)}
+    .bento-3d:active{transform:translateY(1px)}
+    .btn-3d{background:linear-gradient(180deg,#3B82F6,#2563EB);color:#FFF;font-weight:700;padding:.75rem 1.25rem;border-radius:1rem;font-size:.875rem;border:1px solid #2563EB;border-bottom:4px solid #1E40AF;box-shadow:0 8px 18px -4px rgba(37,99,235,.35),inset 0 1.5px 0 rgba(255,255,255,.35);display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:.12s;cursor:pointer}
+    .btn-3d:active{transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px}
+    .btn-3d-green{background:linear-gradient(180deg,#10B981,#059669);color:#FFF;font-weight:700;padding:.75rem 1.25rem;border-radius:1rem;font-size:.875rem;border:1px solid #059669;border-bottom:4px solid #065F46;box-shadow:0 8px 18px -4px rgba(5,150,105,.35),inset 0 1.5px 0 rgba(255,255,255,.35);display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:.12s;cursor:pointer}
+    .btn-3d-green:active{transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px}
+    .btn-3d-dark{background:linear-gradient(180deg,#334155,#1E293B);color:#FFF;font-weight:700;padding:.75rem 1.25rem;border-radius:1rem;font-size:.875rem;border:1px solid #1E293B;border-bottom:4px solid #0F172A;box-shadow:0 8px 16px -4px rgba(15,23,42,.25),inset 0 1.5px 0 rgba(255,255,255,.2);display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:.12s;cursor:pointer}
+    .btn-3d-dark:active{transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px}
+    .btn-3d-white{background:linear-gradient(180deg,#FFF,#F1F5F9);color:#1E293B;font-weight:700;padding:.65rem 1rem;border-radius:.9rem;font-size:.85rem;border:1.5px solid #CBD5E1;border-bottom:4px solid #94A3B8;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;transition:.12s;cursor:pointer}
+    .btn-3d-white:active{transform:translateY(2px);border-bottom-width:2px}
+    .inp-3d{width:100%;padding:.65rem .9rem;border-radius:.9rem;background:#F1F5F9;border:1.5px solid #CBD5E1;box-shadow:inset 0 2px 4px rgba(15,23,42,.05);font-size:.9rem;font-weight:500;color:#1E293B}
+    .inp-3d:focus{outline:none;background:#FFF;border-color:#2563EB;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+    .lbl{display:block;font-size:.78rem;font-weight:700;color:#334155;margin-bottom:.3rem}
+    .result-3d{background:linear-gradient(145deg,#1E3A8A,#1E293B);color:#FFF;border-radius:1.25rem;padding:1.2rem;border-bottom:5px solid #0F172A;box-shadow:0 12px 24px -6px rgba(30,58,138,.35)}
+    @media print{
+      body *{visibility:hidden!important}
+      .print-active,.print-active *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      .print-active{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:100%!important;margin:0!important;box-shadow:none!important;border:none!important}
+      @page{size:A4;margin:12mm}
+    }
+  </style>
+</head>
+<body class="flex flex-col antialiased">
+
+  <!-- 3D GRADIENTLAR -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true"><defs>
+    <filter id="s3d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.22"/></filter>
+    <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60A5FA"/><stop offset="55%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E40AF"/></linearGradient>
+    <linearGradient id="gIndigo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A5B4FC"/><stop offset="50%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#312E81"/></linearGradient>
+    <linearGradient id="gGreen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="50%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+    <linearGradient id="gGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="gRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="50%" stop-color="#EF4444"/><stop offset="100%" stop-color="#991B1B"/></linearGradient>
+    <linearGradient id="gOrange" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="50%" stop-color="#EA580C"/><stop offset="100%" stop-color="#9A3412"/></linearGradient>
+    <linearGradient id="gPaper" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFF"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
+    <linearGradient id="gDark" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#64748B"/><stop offset="50%" stop-color="#334155"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="gTeal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5EEAD4"/><stop offset="50%" stop-color="#0D9488"/><stop offset="100%" stop-color="#115E59"/></linearGradient>
+  </defs></svg>
+
+  <!-- HEADER -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b-2 border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-xl text-white shadow-md" style="background:linear-gradient(180deg,#3B82F6,#1D4ED8);border-bottom:3px solid #1E3A8A;">T</div>
+        <div><span class="text-xl font-extrabold tracking-tight text-ink block leading-none">Tez<span class="text-brand">Bitir</span></span><span class="text-[11px] text-muted font-semibold hidden sm:block">Hamma uchun qulay yordamchi</span></div>
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="back-home-btn" onclick="goHome()" class="hidden btn-3d-white text-xs py-2 px-3">← Bosh sahifa</button>
+        <a href="https://t.me/fle1ny" target="_blank" class="btn-3d-white text-xs py-2 px-3 hidden sm:inline-flex">Telegram kanal</a>
+        <button onclick="showTipModal()" class="btn-3d-green text-xs py-2 px-3.5">Qo‘llab-quvvatlash</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BOSH SAHIFA -->
+  <main id="home-view" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 flex-1">
+    <div class="text-center max-w-2xl mx-auto mb-6">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight mb-2">O‘zingizga kerakli <span class="text-brand">xizmatni tanlang</span></h1>
+      <p class="text-sm sm:text-base text-muted font-medium">Hujjat tayyorlash, rasm kichraytirish va kundalik hisob-kitoblar — bepul, tez va tushunarli.</p>
+    </div>
+
+    <div class="max-w-5xl mx-auto mb-7 card-3d p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4 border-blue-200 bg-gradient-to-r from-white via-blue-50/60 to-white">
+      <div class="flex items-center gap-4 text-center md:text-left">
+        <div id="banner-3d-icon" class="w-14 h-14 flex-shrink-0 hidden sm:block"></div>
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold mb-1">TEZKOR YORDAM</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-ink">O‘zingiz to‘ldirishga vaqtingiz yo‘qmi?</h3>
+          <p class="text-xs sm:text-sm text-muted font-medium">Mutaxassisimiz 10 daqiqada chiroyli Obyektivka, Rezyume yoki Ariza tayyorlab Telegramingizga tashlab beradi — bor-yo‘g‘i <b class="text-ink js-price">10 000 so‘m</b>.</p>
+        </div>
+      </div>
+      <button onclick="openOrderModal('Obyektivka')" class="btn-3d whitespace-nowrap w-full md:w-auto">Mutaxassisga buyurtma berish</button>
+    </div>
+
+    <div class="max-w-3xl mx-auto mb-7 space-y-3.5">
+      <div class="relative">
+        <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="tool-search" oninput="renderBento()" placeholder="Qidirish: masalan, obyektivka, rasm, svet, ariza, QR..." class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white border-2 border-slate-200 shadow-sm text-sm font-semibold focus:outline-none focus:border-brand">
+      </div>
+      <div id="cat-filters" class="flex flex-wrap justify-center gap-2"></div>
+    </div>
+
+    <div id="bento-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- ISHCHI OYNA -->
+  <section id="workspace-view" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+
+    <!-- 1. RASM SIQISH & PDF -->
+    <div id="panel-compress" class="tool-panel hidden">
+      <div class="card-3d p-5 sm:p-8 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div><h2 class="text-xl font-extrabold">Rasm hajmini kichraytirish va PDF qilish</h2><p class="text-sm text-muted">Davlat saytlari (my.gov.uz) so‘raydigan 200 KB yoki 500 KB hajmgacha tushirib beradi.</p></div>
+          <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-2xl border">
+            <span class="text-xs font-bold text-slate-600 pl-1">Limit:</span>
+            <button onclick="setTargetKB(200)" class="kb-p px-3 py-1.5 rounded-xl text-xs font-bold bg-white shadow" data-kb="200">200 KB</button>
+            <button onclick="setTargetKB(500)" class="kb-p px-3 py-1.5 rounded-xl text-xs font-bold text-muted" data-kb="500">500 KB</button>
+            <input type="number" id="target-kb" value="200" min="20" max="5000" class="w-16 px-2 py-1 text-xs font-extrabold rounded-lg border text-center">
+            <span class="text-xs font-bold text-slate-600 pr-1">KB</span>
+          </div>
+        </div>
+        <label class="block border-2 border-dashed border-blue-300 hover:border-brand bg-blue-50/40 rounded-2xl p-8 text-center cursor-pointer">
+          <div id="drop-icon-compress" class="w-16 h-16 mx-auto mb-2"></div>
+          <p class="text-base font-extrabold">1-qadam: Shu yerni bosib rasmlarni tanlang</p>
+          <p class="text-xs text-muted mt-1">Bitta yoki ko‘p rasm tanlash mumkin (JPG, PNG)</p>
+          <input type="file" accept="image/*" multiple class="hidden" onchange="handleCompressImages(event)">
+        </label>
+        <div id="compress-list" class="space-y-3"></div>
+        <div id="compress-pdf-bar" class="hidden pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span class="text-sm font-bold">2-qadam: Hamma rasmlarni bitta PDF faylga yig‘ish:</span>
+          <button onclick="downloadCompressedPDF()" class="btn-3d w-full sm:w-auto">Barchasini bitta PDF qilib yuklab olish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PDF MERGE & SPLIT -->
+    <div id="panel-pdfmerge" class="tool-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card-3d p-6 space-y-4">
+        <h2 class="text-lg font-extrabold">2 ta yoki ko‘p PDFni bittaga qo‘shish</h2>
+        <p class="text-xs text-muted">Alohida PDF hujjatlarni tanlang — sayt ularni bitta PDF qilib beradi.</p>
+        <div><label class="lbl">1-qadam: PDF fayllarni tanlang</label><input type="file" accept="application/pdf" multiple onchange="addMergePDFs(event)" class="inp-3d"></div>
+        <div id="pdf-merge-list" class="space-y-2 text-xs"></div>
+        <button onclick="executeMergePDF()" class="btn-3d w-full">2-qadam: Bitta PDF qilib yuklab olish</button>
+      </div>
+      <div class="card-3d p-6 space-y-4">
+        <h2 class="text-lg font-extrabold">Katta PDFdan kerakli betlarni kesib olish</h2>
+        <p class="text-xs text-muted">Masalan, 30 betli fayldan faqat 1- va 5-betlarni ajratib oling.</p>
+        <div><label class="lbl">1-qadam: PDF faylni tanlang</label><input type="file" accept="application/pdf" onchange="loadSplitPDF(event)" class="inp-3d"></div>
+        <div id="pdf-split-info" class="text-xs font-extrabold text-brand hidden"></div>
+        <div><label class="lbl">2-qadam: Qaysi betlar kerak? (Masalan: 1-3, 5)</label><input type="text" id="pdf-split-pages" placeholder="1-2, 4" class="inp-3d"></div>
+        <button onclick="executeSplitPDF()" class="btn-3d-dark w-full">3-qadam: Kesilgan betlarni yuklab olish</button>
+      </div>
+    </div>
+
+    <!-- 3. KSEROKOPIYA -->
+    <div id="panel-scanner" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 card-3d p-5 space-y-4">
+          <h2 class="text-lg font-extrabold">Xira rasmni tiniq qog‘ozdek qilish</h2>
+          <p class="text-xs text-muted">Qorong‘i hujjat rasmini oq-qora kserokopiyadek tiniqlashtiradi.</p>
+          <div><label class="lbl">1-qadam: Hujjat rasmini tanlang</label><input type="file" accept="image/*" onchange="loadScannerImage(event)" class="inp-3d"></div>
+          <div><label class="lbl">2-qadam: Ko‘rinishi</label>
+            <select id="scan-mode" onchange="renderScanner()" class="inp-3d"><option value="bw">Oq-qora kserokopiya (Eng tiniq)</option><option value="doc">Rangli tiniq hujjat</option><option value="orig">Asl holati</option></select>
+          </div>
+          <div><label class="lbl">Qog‘ozni oqartirish: <span id="scan-b-val">20</span></label><input type="range" id="scan-bright" min="-60" max="80" value="20" oninput="renderScanner()" class="w-full accent-blue-600"></div>
+          <div><label class="lbl">Yozuvni to‘qlashtirish: <span id="scan-c-val">45</span></label><input type="range" id="scan-contrast" min="-20" max="100" value="45" oninput="renderScanner()" class="w-full accent-blue-600"></div>
+          <button onclick="rotateScanner()" class="btn-3d-white w-full">Rasmni 90 daraja burish</button>
+          <div class="grid grid-cols-2 gap-2.5"><button onclick="downloadScan('jpg')" class="btn-3d-dark text-xs">Rasm (JPG) yuklash</button><button onclick="downloadScan('pdf')" class="btn-3d text-xs">PDF yuklash</button></div>
+        </div>
+        <div class="lg:col-span-8 card-3d p-4 bg-slate-100 flex items-center justify-center min-h-[380px] overflow-auto">
+          <canvas id="scan-canvas" class="max-w-full max-h-[580px] shadow-md rounded-lg bg-white"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. OBYEKTIVKA -->
+    <div id="panel-obyektivka" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card-3d p-5 space-y-3">
+          <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-lg">Obyektivka (Ma’lumotnoma)</h2><button onclick="fillDemoObyektivka()" class="btn-3d-white py-1 px-2.5 text-xs">Namuna</button></div>
+          <input type="text" id="ob-fullname" oninput="updateOb()" placeholder="To‘liq ism-familiyangiz" class="inp-3d">
+          <div><label class="lbl">3x4 rasm qo‘yish (ixtiyoriy)</label><input type="file" accept="image/*" onchange="loadObPhoto(event)" class="inp-3d"></div>
+          <input type="text" id="ob-role" oninput="updateOb()" placeholder="Hozirgi ish joyingiz va lavozimingiz" class="inp-3d">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="ob-by" oninput="updateOb()" placeholder="Tug‘ilgan sanangiz" class="inp-3d">
+            <input type="text" id="ob-bp" oninput="updateOb()" placeholder="Tug‘ilgan joyingiz" class="inp-3d">
+            <input type="text" id="ob-nat" oninput="updateOb()" value="o‘zbek" class="inp-3d">
+            <input type="text" id="ob-edu" oninput="updateOb()" value="oliy" class="inp-3d">
+          </div>
+          <input type="text" id="ob-uni" oninput="updateOb()" placeholder="Bitirgan o‘quv yurtingiz" class="inp-3d">
+          <div class="grid grid-cols-2 gap-2"><input type="text" id="ob-spec" oninput="updateOb()" placeholder="Mutaxassisligingiz" class="inp-3d"><input type="text" id="ob-lang" oninput="updateOb()" placeholder="Biladigan tillaringiz" class="inp-3d"></div>
+          <textarea id="ob-work" rows="3" oninput="updateOb()" placeholder="Oldingi ish joylaringiz (har biri yangi qatordan)" class="inp-3d"></textarea>
+          <div class="pt-2 border-t">
+            <div class="flex justify-between items-center mb-2"><span class="text-xs font-extrabold">Yaqin qarindoshlar</span><button onclick="addRelRow()" class="btn-3d-white py-1 px-2.5 text-xs">+ Qo‘shish</button></div>
+            <div id="rel-inputs" class="space-y-2 max-h-40 overflow-y-auto"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-2"><button onclick="exportWord('ob-sheet','Obyektivka_TezBitir.doc')" class="btn-3d-dark text-xs">Word (.doc) yuklash</button><button onclick="printDoc('ob-sheet')" class="btn-3d text-xs">PDF / Chop etish</button></div>
+          <button onclick="openOrderModal('Obyektivka')" class="w-full text-center text-xs font-bold text-brand hover:underline pt-1">To‘ldirishga qiynaldingizmi? Mutaxassis 10 000 so‘mga yasab beradi →</button>
+        </div>
+        <div class="lg:col-span-7 card-3d p-4 bg-slate-200/60 overflow-x-auto flex justify-center">
+          <div id="ob-sheet" class="bg-white text-black w-full max-w-[700px] p-8 shadow" style="font-family:'Times New Roman',serif;font-size:13px;line-height:1.4;">
+            <div style="text-align:center;font-weight:bold;font-size:15px;">MA’LUMOTNOMA</div>
+            <div id="pv-ob-fn" style="text-align:center;font-weight:bold;font-size:15px;margin-bottom:12px;">Karimov Jasur Alisherovich</div>
+            <div style="display:flex;justify-content:space-between;gap:14px;">
+              <div style="flex:1;">
+                <p id="pv-ob-role" style="margin-bottom:8px;">2024-yildan: «Texno» MChJ dasturchisi</p>
+                <table style="width:100%;font-size:12.5px;">
+                  <tr><td style="width:50%;padding:2px 0;"><b>Tug‘ilgan yili:</b><br><span id="pv-ob-by">1998-yil 15-may</span></td><td><b>Tug‘ilgan joyi:</b><br><span id="pv-ob-bp">Toshkent sh.</span></td></tr>
+                  <tr><td style="padding:3px 0;"><b>Millati:</b><br><span id="pv-ob-nat">o‘zbek</span></td><td><b>Partiyaviyligi:</b><br>yo‘q</td></tr>
+                  <tr><td style="padding:3px 0;"><b>Ma’lumoti:</b><br><span id="pv-ob-edu">oliy</span></td><td><b>Tamomlagan:</b><br><span id="pv-ob-uni">2020-y. TATU</span></td></tr>
+                  <tr><td style="padding:3px 0;"><b>Mutaxassisligi:</b></td><td><span id="pv-ob-spec">Dasturiy injiniring</span></td></tr>
+                  <tr><td style="padding:3px 0;"><b>Chet tillari:</b><br><span id="pv-ob-lang">rus, ingliz</span></td><td><b>Davlat mukofoti:</b><br>yo‘q</td></tr>
+                </table>
+              </div>
+              <div style="width:92px;height:122px;border:1px solid #888;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                <img id="pv-ob-img" style="width:100%;height:100%;object-fit:cover;display:none;"><span id="pv-ob-ph" style="font-size:11px;color:#777;">3x4</span>
+              </div>
+            </div>
+            <div style="text-align:center;font-weight:bold;margin:12px 0 6px;">MEHNAT FAOLIYATI</div>
+            <div id="pv-ob-work" style="white-space:pre-line;margin-bottom:14px;">2016-2020 yy. - TATU talabasi</div>
+            <div style="text-align:center;font-weight:bold;margin:10px 0 6px;"><span id="pv-ob-relt">Karimov Jasur Alisherovichning</span> yaqin qarindoshlari haqida MA’LUMOT</div>
+            <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:11.5px;">
+              <thead><tr style="background:#f3f3f3;"><th>Qarindoshligi</th><th>F.I.Sh.</th><th>Tug‘ilgan yili/joyi</th><th>Ish joyi</th><th>Turar joyi</th></tr></thead>
+              <tbody id="pv-ob-relb"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. ARIZA & TILXAT -->
+    <div id="panel-ariza" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card-3d p-5 space-y-3">
+          <h2 class="text-lg font-extrabold">Tayyor Ariza va Tilxat yozish</h2>
+          <div><label class="lbl">1-qadam: Hujjat turi</label>
+            <select id="ar-type" onchange="updateAriza()" class="inp-3d"><option value="hire">Ishga kirish arizasi</option><option value="vacation">Ta’tilga chiqish arizasi</option><option value="quit">Ishdan bo‘shash arizasi</option><option value="debt">Qarz olish / berish Tilxati</option><option value="rent">Uy ijarasi shartnomasi</option></select>
+          </div>
+          <div><label class="lbl">Kimga? (Rahbar yoki qarz beruvchi)</label><input type="text" id="ar-to" oninput="updateAriza()" placeholder="«Yulduz» MChJ direktori A. Valiyevga" class="inp-3d"></div>
+          <div><label class="lbl">Kimdan? (Ism-familiyangiz)</label><input type="text" id="ar-from" oninput="updateAriza()" placeholder="S. Karimovdan (Pasport: AD 1234567)" class="inp-3d"></div>
+          <div><label class="lbl">Lavozim, summa yoki manzil</label><input type="text" id="ar-extra" oninput="updateAriza()" placeholder="menejer lavozimiga / 5 000 000 so‘m" class="inp-3d"></div>
+          <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Bugungi sana</label><input type="text" id="ar-date" oninput="updateAriza()" value="20.12.2026" class="inp-3d"></div><div><label class="lbl">Muddat / Qaytarish sanasi</label><input type="text" id="ar-date2" oninput="updateAriza()" placeholder="14 kun / 20.03.2027" class="inp-3d"></div></div>
+          <div class="grid grid-cols-2 gap-2.5 pt-2"><button onclick="exportWord('ar-sheet','Hujjat_TezBitir.doc')" class="btn-3d-dark text-xs">Word (.doc) yuklash</button><button onclick="printDoc('ar-sheet')" class="btn-3d text-xs">PDF / Chop etish</button></div>
+        </div>
+        <div class="lg:col-span-7 card-3d p-4 bg-slate-200/60 flex justify-center">
+          <div id="ar-sheet" class="bg-white text-black w-full max-w-[680px] min-h-[700px] p-10 shadow" style="font-family:'Times New Roman',serif;font-size:14.5px;line-height:1.6;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. REZYUME (CV) -->
+    <div id="panel-cv" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card-3d p-5 space-y-3">
+          <div class="flex justify-between items-center"><h2 class="text-lg font-extrabold">Ishga kirish uchun Rezyume (CV)</h2><div class="flex items-center gap-1.5"><span class="text-xs font-bold text-muted">Rang:</span><input type="color" id="cv-color" value="#2563EB" oninput="updateCV()" class="w-8 h-8 rounded-lg cursor-pointer border"></div></div>
+          <input type="text" id="cv-name" oninput="updateCV()" value="Jasur Karimov" class="inp-3d">
+          <input type="text" id="cv-title" oninput="updateCV()" value="Sotuv menejeri / Dasturchi" class="inp-3d">
+          <div class="grid grid-cols-2 gap-2"><input type="text" id="cv-phone" oninput="updateCV()" value="+998 90 123 45 67" class="inp-3d"><input type="text" id="cv-city" oninput="updateCV()" value="Toshkent shahri" class="inp-3d"></div>
+          <input type="text" id="cv-email" oninput="updateCV()" value="jasur@example.uz • @jasur" class="inp-3d">
+          <textarea id="cv-bio" rows="2" oninput="updateCV()" class="inp-3d">Mas’uliyatli va tezkor mutaxassisman. Jamoada ishlash va yangi bilimlarni tez o‘zlashtirish qobiliyatiga egaman.</textarea>
+          <input type="text" id="cv-skills" oninput="updateCV()" value="Word, Excel, Savdo, Muzokara, Ingliz tili" class="inp-3d">
+          <textarea id="cv-exp" rows="3" oninput="updateCV()" class="inp-3d">2023–2026 | «Baraka» MChJ — Menejer&#10;• Mijozlar bilan ishlash va buyurtmalarni boshqarish.</textarea>
+          <textarea id="cv-edu" rows="2" oninput="updateCV()" class="inp-3d">2019–2023 | Iqtisodiyot universiteti</textarea>
+          <button onclick="printDoc('cv-sheet')" class="btn-3d w-full">Tayyor Rezyumeni PDF qilib yuklash</button>
+          <button onclick="openOrderModal('Rezyume')" class="w-full text-center text-xs font-bold text-brand hover:underline pt-1">Mutaxassisga tayyorlatib berish (10 000 so‘m) →</button>
+        </div>
+        <div class="lg:col-span-7 card-3d p-4 bg-slate-200/60 overflow-x-auto flex justify-center">
+          <div id="cv-sheet" class="bg-white w-full max-w-[700px] min-h-[800px] shadow flex overflow-hidden text-sm">
+            <div id="cv-side" class="w-1/3 text-white p-6 space-y-5" style="background:#2563EB;">
+              <div><h2 id="pv-cv-name" class="text-xl font-extrabold leading-tight"></h2><p id="pv-cv-title" class="text-xs opacity-90 mt-1"></p></div>
+              <div class="text-xs space-y-1.5 opacity-95 border-t border-white/20 pt-4"><div class="font-bold uppercase text-[10px] opacity-75">Bog‘lanish</div><div id="pv-cv-phone"></div><div id="pv-cv-city"></div><div id="pv-cv-email" class="break-all"></div></div>
+              <div class="border-t border-white/20 pt-4"><div class="font-bold uppercase text-[10px] opacity-75 mb-2">Bilim va ko‘nikmalar</div><div id="pv-cv-skills" class="flex flex-wrap gap-1.5"></div></div>
+            </div>
+            <div class="w-2/3 p-7 text-ink space-y-5">
+              <div><h3 class="text-xs font-extrabold uppercase text-slate-400 mb-1.5">O‘zim haqimda</h3><p id="pv-cv-bio" class="text-xs leading-relaxed text-slate-700"></p></div>
+              <div class="border-t pt-4"><h3 class="text-xs font-extrabold uppercase text-slate-400 mb-2">Ish tajribasi</h3><div id="pv-cv-exp" class="text-xs leading-relaxed whitespace-pre-line"></div></div>
+              <div class="border-t pt-4"><h3 class="text-xs font-extrabold uppercase text-slate-400 mb-2">Ta’lim</h3><div id="pv-cv-edu" class="text-xs leading-relaxed whitespace-pre-line"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. 3x4 RASM -->
+    <div id="panel-photo34" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card-3d p-5 space-y-4">
+          <h2 class="text-lg font-extrabold">Hujjatga 3x4 rasm tayyorlash</h2>
+          <p class="text-xs text-muted">Oddiy rasmdan aniq 3x4 rasm kesadi yoki A4 qog‘ozga 8 ta qilib teradi.</p>
+          <div><label class="lbl">1-qadam: Rasmingizni tanlang</label><input type="file" accept="image/*" onchange="load34Photo(event)" class="inp-3d"></div>
+          <div><label class="lbl">2-qadam: O‘lcham</label><select id="p34-ratio" onchange="draw34Preview()" class="inp-3d"><option value="3x4">3 x 4 sm (Obyektivka uchun)</option><option value="35x45">3.5 x 4.5 sm (Pasport / Viza)</option></select></div>
+          <div><label class="lbl">Yaqinlashtirish</label><input type="range" id="p34-zoom" min="1" max="3" step="0.05" value="1.1" oninput="draw34Preview()" class="w-full accent-blue-600"></div>
+          <div class="grid grid-cols-2 gap-2"><div><label class="lbl">O‘ng-chap</label><input type="range" id="p34-x" min="-150" max="150" value="0" oninput="draw34Preview()" class="w-full accent-blue-600"></div><div><label class="lbl">Tepa-past</label><input type="range" id="p34-y" min="-150" max="150" value="0" oninput="draw34Preview()" class="w-full accent-blue-600"></div></div>
+          <div class="grid grid-cols-2 gap-2.5 pt-2"><button onclick="download34Single()" class="btn-3d-dark text-xs">1 dona 3x4 yuklash</button><button onclick="download34A4()" class="btn-3d text-xs">A4 ga 8 ta yuklash</button></div>
+        </div>
+        <div class="lg:col-span-7 card-3d p-6 bg-slate-100 flex flex-col items-center justify-center">
+          <canvas id="p34-canvas" width="354" height="472" class="bg-white shadow-lg border-2 border-slate-300 rounded-lg"></canvas>
+          <p class="text-xs text-muted font-semibold mt-3">Fotostudiyadagidek tiniq sifatda chiqadi.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. IMZO -->
+    <div id="panel-sign" class="tool-panel hidden">
+      <div class="card-3d p-6 max-w-3xl mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><h2 class="text-xl font-extrabold">Ekranda Imzo chizish</h2><p class="text-xs text-muted">Oq katak ichiga barmoq bilan imzo qo‘ying — orqa foni shaffof rasm olasiz.</p></div>
+          <div class="flex items-center gap-2">
+            <button onclick="setSignColor('#1D4ED8')" class="btn-3d-white py-1.5 px-3 text-xs"><span class="w-3 h-3 rounded-full bg-blue-700"></span> Ko‘k</button>
+            <button onclick="setSignColor('#0F172A')" class="btn-3d-white py-1.5 px-3 text-xs"><span class="w-3 h-3 rounded-full bg-slate-900"></span> Qora</button>
+            <button onclick="clearSign()" class="btn-3d-white py-1.5 px-3 text-xs text-rose-600">Tozalash</button>
+          </div>
+        </div>
+        <div class="border-2 border-dashed border-slate-300 rounded-2xl bg-white overflow-hidden shadow-inner"><canvas id="sign-canvas" width="700" height="280" style="touch-action:none;" class="w-full h-64 cursor-crosshair"></canvas></div>
+        <div class="flex justify-end"><button onclick="downloadSign()" class="btn-3d">Imzoni yuklab olish (PNG)</button></div>
+      </div>
+    </div>
+
+    <!-- 9. QR KOD -->
+    <div id="panel-qr" class="tool-panel hidden">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 max-w-4xl mx-auto">
+        <div class="md:col-span-7 card-3d p-6 space-y-4">
+          <h2 class="text-lg font-extrabold">Skanerlanadigan QR Kod yasash</h2>
+          <div><label class="lbl">1-qadam: Nima uchun?</label><select id="qr-mode" onchange="toggleQRFields();makeQR()" class="inp-3d"><option value="url">Sayt, Telegram yoki matn</option><option value="wifi">Wi-Fi paroli (avtomatik ulanadi)</option><option value="tel">Telefon raqami</option></select></div>
+          <div id="qr-box-url"><label class="lbl">2-qadam: Havola yoki matn</label><input type="text" id="qr-text" value="https://t.me/fle1ny" oninput="makeQR()" class="inp-3d"></div>
+          <div id="qr-box-wifi" class="hidden space-y-3"><div><label class="lbl">Wi-Fi nomi</label><input type="text" id="qr-ssid" oninput="makeQR()" placeholder="Uy_WiFi" class="inp-3d"></div><div><label class="lbl">Wi-Fi paroli</label><input type="text" id="qr-pass" oninput="makeQR()" placeholder="12345678" class="inp-3d"></div></div>
+          <div class="flex items-center gap-5"><div><label class="lbl">QR Rangi</label><input type="color" id="qr-color" value="#1E293B" onchange="makeQR()" class="w-12 h-9 rounded-lg cursor-pointer border"></div><div><label class="lbl">Fon Rangi</label><input type="color" id="qr-bg" value="#FFFFFF" onchange="makeQR()" class="w-12 h-9 rounded-lg cursor-pointer border"></div></div>
+        </div>
+        <div class="md:col-span-5 card-3d p-6 flex flex-col items-center justify-center space-y-4">
+          <div id="qr-output" class="p-3 bg-white rounded-2xl border-2 border-slate-200 shadow-sm"></div>
+          <button onclick="downloadQR()" class="btn-3d w-full">QR Kodni yuklab olish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. SVET & GAZ -->
+    <div id="panel-utility" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card-3d p-6 space-y-4">
+          <div><h2 class="text-lg font-extrabold">Elektr (Svet) to‘lovini hisoblash</h2><p class="text-xs text-muted">2026-yil 1-iyun tariflari va 200 kVt norma bo‘yicha.</p></div>
+          <div><label class="lbl">Uyingiz turi</label><select id="el-type" onchange="calcElectricity()" class="inp-3d"><option value="std">Oddiy hovli yoki dom (650 so‘mdan)</option><option value="stove">Gazsiz, elektr plitali dom (325 so‘mdan)</option></select></div>
+          <div><label class="lbl">Bir oyda necha kilovatt (kVt) svet yoqdingiz?</label><input type="number" id="el-kwh" value="350" oninput="calcElectricity()" class="inp-3d font-extrabold"></div>
+          <div class="result-3d space-y-2"><div class="flex justify-between items-center"><span class="text-xs text-blue-200">Jami to‘lov:</span><span id="el-total" class="text-2xl font-extrabold text-amber-300">0 so‘m</span></div><div id="el-breakdown" class="text-xs text-slate-200 space-y-1 border-t border-white/15 pt-2"></div></div>
+        </div>
+        <div class="card-3d p-6 space-y-4">
+          <div><h2 class="text-lg font-extrabold">Tabiiy Gaz to‘lovini hisoblash</h2><p class="text-xs text-muted">2026-yilgi hisoblagich narxlari (qishda 500 kub, yozda 100 kub).</p></div>
+          <div><label class="lbl">Qaysi mavsum?</label><select id="gas-season" onchange="calcGas()" class="inp-3d"><option value="winter">Qishki mavsum (Noyabr–Fevral, limit 500 kub)</option><option value="summer">Boshqa oylar (Mart–Oktabr, limit 100 kub)</option></select></div>
+          <div><label class="lbl">Bir oyda necha kub (m³) gaz ishlatdingiz?</label><input type="number" id="gas-m3" value="400" oninput="calcGas()" class="inp-3d font-extrabold"></div>
+          <div class="result-3d space-y-2"><div class="flex justify-between items-center"><span class="text-xs text-blue-200">Jami to‘lov:</span><span id="gas-total" class="text-2xl font-extrabold text-amber-300">0 so‘m</span></div><div id="gas-breakdown" class="text-xs text-slate-200 space-y-1 border-t border-white/15 pt-2"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. OYLIK MAOSH -->
+    <div id="panel-salary" class="tool-panel hidden">
+      <div class="card-3d p-6 max-w-2xl mx-auto space-y-4">
+        <h2 class="text-xl font-extrabold">Oylik maosh va Soliqni hisoblash</h2>
+        <p class="text-xs text-muted">12% soliq ushlangandan keyin qo‘lga qancha pul tegishini aniq ko‘rsatadi.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="lbl">Nimani bilmoqchisiz?</label><select id="sal-mode" onchange="calcSalary()" class="inp-3d"><option value="gross">Hujjatdagi oylikdan → Qo‘lga tegadiganini</option><option value="net">Qo‘lga tegadiganidan → Hujjatdagini</option></select></div>
+          <div><label class="lbl">Summa (so‘m)</label><input type="number" id="sal-val" value="5000000" oninput="calcSalary()" class="inp-3d font-extrabold"></div>
+        </div>
+        <div class="result-3d grid grid-cols-1 sm:grid-cols-3 gap-4 text-center sm:text-left">
+          <div><div class="text-xs text-blue-200">Hujjatdagi oylik</div><div id="sal-gross" class="text-lg font-extrabold mt-0.5">0</div></div>
+          <div><div class="text-xs text-blue-200">Soliq (12%)</div><div id="sal-tax" class="text-lg font-extrabold text-rose-300 mt-0.5">0</div></div>
+          <div><div class="text-xs text-blue-200">Qo‘lga tegadi</div><div id="sal-net" class="text-lg font-extrabold text-emerald-300 mt-0.5">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. VALYUTA & CHEGIRMA -->
+    <div id="panel-currency" class="tool-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card-3d p-6 space-y-4">
+          <div class="flex justify-between items-center"><h2 class="text-lg font-extrabold">Valyuta (Dollar, Rubl, Yevro)</h2><span id="cur-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Yuklanmoqda...</span></div>
+          <div><label class="lbl">Qancha pul?</label><div class="grid grid-cols-3 gap-2"><input type="number" id="cur-amt" value="100" oninput="calcCurrency()" class="inp-3d col-span-2 font-extrabold"><select id="cur-from" onchange="calcCurrency()" class="inp-3d font-bold"><option value="usd">Dollar</option><option value="uzs">So‘m</option><option value="eur">Yevro</option><option value="rub">Rubl</option><option value="kzt">Tenge</option></select></div></div>
+          <div><label class="lbl">Natija:</label><div class="grid grid-cols-3 gap-2"><input type="text" id="cur-res" readonly class="inp-3d col-span-2 font-extrabold bg-white"><select id="cur-to" onchange="calcCurrency()" class="inp-3d font-bold"><option value="uzs">So‘m</option><option value="usd">Dollar</option><option value="eur">Yevro</option><option value="rub">Rubl</option><option value="kzt">Tenge</option></select></div></div>
+        </div>
+        <div class="card-3d p-6 space-y-4">
+          <h2 class="text-lg font-extrabold">Do‘kondagi chegirma (Skidka)</h2>
+          <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Eski narxi (so‘m)</label><input type="number" id="disc-price" value="450000" oninput="calcDiscount()" class="inp-3d font-extrabold"></div><div><label class="lbl">Chegirma (%)</label><input type="number" id="disc-pct" value="25" oninput="calcDiscount()" class="inp-3d font-extrabold"></div></div>
+          <div class="result-3d flex justify-between items-center"><div><div class="text-xs text-blue-200">Kassada to‘laysiz:</div><div id="disc-final" class="text-xl font-extrabold text-amber-300">0 so‘m</div></div><div class="text-right"><div class="text-xs text-blue-200">Tejaldi:</div><div id="disc-save" class="text-sm font-extrabold text-emerald-300">0 so‘m</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. KREDIT -->
+    <div id="panel-loan" class="tool-panel hidden">
+      <div class="card-3d p-6 max-w-2xl mx-auto space-y-4">
+        <h2 class="text-xl font-extrabold">Kredit to‘lovini hisoblash</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="lbl">Summa (so‘m)</label><input type="number" id="ln-amt" value="50000000" oninput="calcLoan()" class="inp-3d font-extrabold"></div><div><label class="lbl">Yillik foiz (%)</label><input type="number" id="ln-rate" value="24" oninput="calcLoan()" class="inp-3d font-extrabold"></div><div><label class="lbl">Muddat (oy)</label><input type="number" id="ln-mon" value="36" oninput="calcLoan()" class="inp-3d font-extrabold"></div></div>
+        <div><label class="lbl">To‘lash usuli</label><select id="ln-type" onchange="calcLoan()" class="inp-3d"><option value="annuity">Har oy bir xil summa to‘lash</option><option value="diff">Boshida ko‘proq, oxirida kamroq to‘lash</option></select></div>
+        <div class="result-3d space-y-2"><div class="flex justify-between items-center"><span class="text-xs text-blue-200">Oylik to‘lov:</span><span id="ln-m" class="text-xl font-extrabold text-amber-300">0</span></div><div class="flex justify-between text-sm"><span class="text-blue-200">Jami qaytariladi:</span><span id="ln-t" class="font-bold">0</span></div><div class="flex justify-between text-sm"><span class="text-blue-200">Ortiqcha foizi:</span><span id="ln-o" class="font-bold text-rose-300">0</span></div></div>
+      </div>
+    </div>
+
+    <!-- 14. MATN -->
+    <div id="panel-text" class="tool-panel hidden">
+      <div class="card-3d p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 class="text-lg font-extrabold">Lotin–Kirill o‘girish va Matn tozalash</h2><p class="text-xs text-muted">Yozuvni bir alifbodan ikkinchisiga o‘giradi va so‘zlarni sanaydi.</p></div>
+          <div class="flex gap-3 text-xs font-bold bg-slate-100 px-3.5 py-2 rounded-xl border"><span>So‘z: <b id="st-w" class="text-brand">0</b></span><span>Harf: <b id="st-c" class="text-brand">0</b></span><span>A4 bet: <b id="st-p" class="text-brand">0</b></span></div>
+        </div>
+        <textarea id="txt-area" rows="7" oninput="updateTextStats()" placeholder="Matningizni shu yerga yozing yoki tashlang..." class="inp-3d"></textarea>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="runText('toCyr')" class="btn-3d">Lotindan → Kirillga</button>
+          <button onclick="runText('toLat')" class="btn-3d-dark">Kirilldan → Lotinga</button>
+          <button onclick="runText('clean')" class="btn-3d-white">Bo‘shliqlarni tozalash</button>
+          <button onclick="runText('upper')" class="btn-3d-white">KATTA HARF</button>
+          <button onclick="runText('lower')" class="btn-3d-white">kichik harf</button>
+          <button onclick="copyMainText()" class="btn-3d-white ml-auto text-brand">Nusxalash</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- MODAL: BUYURTMA -->
+  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-start">
+        <div><span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-brand text-[11px] font-extrabold">MUTAXASSIS XIZMATI</span><h3 class="text-lg font-extrabold mt-1">10 daqiqada tayyorlab beramiz</h3></div>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-ink font-extrabold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-muted">Kerakli xizmatni tanlang — Telegramda ma’lumotlaringizni yuborasiz, biz chiroyli qilib tayyorlab beramiz (<b class="js-price text-ink">10 000 so‘m</b>).</p>
+      <div><label class="lbl">Nima tayyorlash kerak?</label>
+        <select id="ord-service" class="inp-3d"><option value="Obyektivka">Obyektivka (Ma’lumotnoma)</option><option value="Rezyume">Zamonaviy Rezyume (CV)</option><option value="Ariza / Tilxat">Ariza / Tilxat / Shartnoma</option><option value="Rasm va PDF">my.gov.uz uchun rasm va PDF</option><option value="Boshqa">Boshqa hujjat ishlari</option></select>
+      </div>
+      <div><label class="lbl">Ismingiz (ixtiyoriy)</label><input type="text" id="ord-name" placeholder="Masalan: Jasur" class="inp-3d"></div>
+      <div class="grid grid-cols-2 gap-2.5"><button onclick="closeModals()" class="btn-3d-white">Bekor qilish</button><button onclick="sendTelegramOrder()" class="btn-3d">Telegramda yozish</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: RAHMAT VA CHOYCHAQA -->
+  <div id="tip-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d max-w-md w-full p-6 space-y-4 text-center">
+      <div class="w-16 h-16 mx-auto" id="tip-3d-icon"></div>
+      <div><h3 class="text-xl font-extrabold">Ishingiz bitdi — muborak bo‘lsin!</h3><p class="text-xs sm:text-sm text-muted mt-1.5">Kompyuterxonada 20–30 ming so‘mga bitadigan ishni <b>TezBitir</b>da bepul bitirdingiz. Sayt rivoji uchun 3 000 – 5 000 so‘m bilan qo‘llab-quvvatlashingiz mumkin.</p></div>
+      <div class="p-4 rounded-2xl bg-slate-100 border space-y-1.5">
+        <div class="text-[11px] font-bold text-muted uppercase">Humo karta raqami</div>
+        <div id="tip-card-num" class="text-lg font-extrabold tracking-wider">9860 1012 2498 3797</div>
+        <div id="tip-card-owner" class="text-xs font-extrabold text-slate-600">TURSUNMATOV ABDULZOXIR</div>
+        <button onclick="copyCard()" id="copy-card-btn" class="btn-3d-green text-xs py-2 px-4 mt-2 w-full">Karta raqamini nusxalash</button>
+      </div>
+      <a id="tip-donat-link" href="#" target="_blank" class="hidden btn-3d w-full">Onlayn yordam berish</a>
+      <div class="grid grid-cols-2 gap-2.5"><a href="https://t.me/fle1ny" target="_blank" class="btn-3d-white text-xs w-full">Kanalimiz (@fle1ny)</a><button onclick="closeModals()" class="btn-3d-white text-xs w-full">Rahmat, yopish</button></div>
+    </div>
+  </div>
+
+  <footer class="bg-white/80 border-t border-slate-200 mt-10 py-5 text-center text-xs text-muted font-medium">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 <strong class="text-ink">TezBitir</strong> — Hamma uchun bepul va qulay xizmat.</span>
+      <div class="flex flex-wrap justify-center gap-4 font-bold">
+        <a href="https://t.me/fle1ny" target="_blank" class="text-ink hover:text-brand hover:underline">Telegram kanal: @fle1ny</a>
+        <button onclick="openOrderModal('Obyektivka')" class="text-brand hover:underline">Buyurtma berish (10 000 so‘m)</button>
+        <button onclick="showTipModal()" class="text-emerald-600 hover:underline">Qo‘llab-quvvatlash</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const BIZNES = {
+      telegram: 'iamcmbk',
+      xizmatNarxi: '10 000 so‘m',
+      donatHavola: '',
+      kartaRaqami: '9860 1012 2498 3797',
+      kartaEgasi: 'TURSUNMATOV ABDULZOXIR'
+    };
+
+    let tipShownThisVisit = false;
+    function scheduleTipAfterDownload(){ if(tipShownThisVisit)return; tipShownThisVisit=true; setTimeout(showTipModal,1200); }
+    function showTipModal(){
+      document.getElementById('tip-card-num').textContent=BIZNES.kartaRaqami;
+      document.getElementById('tip-card-owner').textContent=BIZNES.kartaEgasi;
+      const l=document.getElementById('tip-donat-link');
+      if(BIZNES.donatHavola.trim()){l.href=BIZNES.donatHavola;l.classList.remove('hidden')}else l.classList.add('hidden');
+      document.getElementById('tip-modal').classList.remove('hidden');
+    }
+    function copyCard(){
+      navigator.clipboard?.writeText(BIZNES.kartaRaqami.replace(/\s+/g,''));
+      const b=document.getElementById('copy-card-btn'); b.textContent='Karta raqami nusxalandi!';
+      setTimeout(()=>b.textContent='Karta raqamini nusxalash',2200);
+    }
+    function openOrderModal(def){
+      const sel=document.getElementById('ord-service');
+      for(const o of sel.options) if(o.value.toLowerCase().includes(def.toLowerCase())){sel.value=o.value;break;}
+      document.getElementById('order-modal').classList.remove('hidden');
+    }
+    function sendTelegramOrder(){
+      const srv=document.getElementById('ord-service').value, nm=document.getElementById('ord-name').value.trim();
+      const msg=`Assalomu alaykum! TezBitir saytidan yozyapman.${nm?' Ismim: '+nm+'.':''} Menga "${srv}" tayyorlatish xizmati kerak (${BIZNES.xizmatNarxi}).`;
+      window.open(`https://t.me/${BIZNES.telegram}?text=${encodeURIComponent(msg)}`,'_blank');
+      closeModals();
+    }
+    function closeModals(){ document.getElementById('order-modal').classList.add('hidden'); document.getElementById('tip-modal').classList.add('hidden'); }
+
+    function get3DIcon(id){
+      const icons={
+        compress:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="10" y="14" width="44" height="38" rx="9" fill="url(#gBlue)"/><rect x="14" y="18" width="36" height="28" rx="6" fill="url(#gPaper)"/><path d="M16 40 L26 28 L35 37 L42 31 L48 40 Z" fill="url(#gGreen)"/><circle cx="40" cy="24" r="4" fill="url(#gGold)"/><path d="M27 6 H37 V14 H42 L32 23 L22 14 H27 Z" fill="url(#gOrange)"/></svg>`,
+        pdfmerge:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="10" y="10" width="28" height="36" rx="5" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><rect x="24" y="18" width="30" height="38" rx="5" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><rect x="28" y="25" width="22" height="10" rx="3" fill="url(#gRed)"/><text x="39" y="33" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">PDF</text><rect x="29" y="40" width="20" height="3" rx="1.5" fill="#94A3B8"/><rect x="29" y="46" width="14" height="3" rx="1.5" fill="#CBD5E1"/></svg>`,
+        scanner:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="14" y="8" width="36" height="48" rx="6" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><rect x="20" y="16" width="24" height="3.5" rx="1.5" fill="#64748B"/><rect x="20" y="23" width="18" height="3.5" rx="1.5" fill="#94A3B8"/><rect x="20" y="38" width="22" height="3.5" rx="1.5" fill="#94A3B8"/><rect x="8" y="30" width="48" height="5" rx="2.5" fill="url(#gTeal)"/></svg>`,
+        obyektivka:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="12" y="8" width="40" height="48" rx="6" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><rect x="35" y="14" width="12" height="15" rx="2.5" fill="url(#gBlue)"/><circle cx="41" cy="19" r="2.5" fill="#fff"/><path d="M37 27 C37 24 45 24 45 27 Z" fill="#fff"/><rect x="17" y="15" width="14" height="3" rx="1.5" fill="url(#gDark)"/><rect x="17" y="22" width="14" height="2.5" rx="1" fill="#94A3B8"/><rect x="17" y="34" width="30" height="3" rx="1.5" fill="#CBD5E1"/><rect x="17" y="41" width="30" height="3" rx="1.5" fill="#CBD5E1"/><rect x="17" y="48" width="20" height="3" rx="1.5" fill="#CBD5E1"/></svg>`,
+        ariza:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="10" y="10" width="36" height="44" rx="6" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><rect x="16" y="18" width="24" height="3" rx="1.5" fill="#94A3B8"/><rect x="16" y="25" width="20" height="3" rx="1.5" fill="#94A3B8"/><rect x="16" y="32" width="16" height="3" rx="1.5" fill="#CBD5E1"/><path d="M48 14 L55 21 L36 40 L27 42 L29 33 Z" fill="url(#gIndigo)"/><path d="M48 14 L55 21 L51 25 L44 18 Z" fill="url(#gGold)"/></svg>`,
+        cv:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="10" y="10" width="44" height="44" rx="7" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><path d="M10 17 C10 13 13 10 17 10 H26 V54 H17 C13 54 10 51 10 47 Z" fill="url(#gIndigo)"/><circle cx="18" cy="24" r="4.5" fill="#fff"/><path d="M13 35 C13 31 23 31 23 35 Z" fill="#fff" opacity="0.9"/><rect x="31" y="18" width="18" height="4" rx="2" fill="url(#gDark)"/><rect x="31" y="26" width="14" height="3" rx="1.5" fill="#94A3B8"/><rect x="31" y="34" width="18" height="3" rx="1.5" fill="#CBD5E1"/><rect x="31" y="42" width="15" height="3" rx="1.5" fill="#CBD5E1"/></svg>`,
+        photo34:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="15" y="8" width="34" height="48" rx="6" fill="url(#gBlue)"/><rect x="19" y="12" width="26" height="40" rx="4" fill="#EFF6FF"/><circle cx="32" cy="26" r="7" fill="url(#gIndigo)"/><path d="M21 48 C21 38 43 38 43 48 Z" fill="url(#gIndigo)"/><path d="M10 16 V10 H16 M48 10 H54 V16 M10 48 V54 H16 M48 54 H54 V48" fill="none" stroke="url(#gGold)" stroke-width="3" stroke-linecap="round"/></svg>`,
+        sign:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="8" y="20" width="48" height="32" rx="7" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><path d="M15 41 C20 30 24 44 29 36 C33 30 36 42 42 38" fill="none" stroke="url(#gBlue)" stroke-width="3.5" stroke-linecap="round"/><path d="M46 10 L53 16 L40 35 L33 37 L35 30 Z" fill="url(#gTeal)"/></svg>`,
+        qr:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="10" y="10" width="44" height="44" rx="9" fill="url(#gPaper)" stroke="#CBD5E1" stroke-width="1.5"/><rect x="16" y="16" width="13" height="13" rx="3" fill="url(#gDark)"/><rect x="19.5" y="19.5" width="6" height="6" rx="1" fill="#fff"/><rect x="35" y="16" width="13" height="13" rx="3" fill="url(#gBlue)"/><rect x="38.5" y="19.5" width="6" height="6" rx="1" fill="#fff"/><rect x="16" y="35" width="13" height="13" rx="3" fill="url(#gDark)"/><rect x="19.5" y="38.5" width="6" height="6" rx="1" fill="#fff"/><rect x="35" y="35" width="6" height="6" rx="1.5" fill="url(#gDark)"/><rect x="42" y="42" width="6" height="6" rx="1.5" fill="url(#gBlue)"/></svg>`,
+        utility:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><path d="M28 8 L14 34 H26 L22 56 L40 28 H28 Z" fill="url(#gGold)"/><path d="M44 26 C52 34 54 42 50 49 C47 54 39 54 36 49 C33 43 37 35 44 26 Z" fill="url(#gOrange)"/></svg>`,
+        salary:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="8" y="20" width="42" height="24" rx="5" fill="url(#gGreen)"/><rect x="13" y="24" width="32" height="16" rx="3" fill="none" stroke="#ECFDF5" stroke-width="1.5" opacity="0.7"/><circle cx="29" cy="32" r="5" fill="#ECFDF5" opacity="0.85"/><circle cx="44" cy="40" r="12" fill="url(#gGold)" stroke="#FFFBEB" stroke-width="1.5"/><text x="44" y="44" text-anchor="middle" fill="#78350F" font-size="11" font-weight="900">$</text></svg>`,
+        currency:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><circle cx="25" cy="27" r="15" fill="url(#gGold)"/><text x="25" y="32" text-anchor="middle" fill="#78350F" font-size="15" font-weight="900">$</text><circle cx="40" cy="39" r="15" fill="url(#gBlue)" stroke="#fff" stroke-width="1.5"/><text x="40" y="43" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">UZS</text></svg>`,
+        loan:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="8" y="16" width="48" height="32" rx="7" fill="url(#gIndigo)"/><rect x="8" y="23" width="48" height="7" fill="#0F172A" opacity="0.45"/><rect x="14" y="34" width="10" height="8" rx="2" fill="url(#gGold)"/><circle cx="46" cy="42" r="10" fill="url(#gRed)" stroke="#fff" stroke-width="1.5"/><text x="46" y="46" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">%</text></svg>`,
+        text:`<svg viewBox="0 0 64 64" class="w-full h-full" filter="url(#s3d)"><rect x="10" y="12" width="28" height="28" rx="7" fill="url(#gBlue)"/><text x="24" y="32" text-anchor="middle" fill="#fff" font-size="17" font-weight="900">A</text><rect x="26" y="24" width="28" height="28" rx="7" fill="url(#gDark)" stroke="#fff" stroke-width="1.5"/><text x="40" y="44" text-anchor="middle" fill="#fff" font-size="17" font-weight="900">Б</text></svg>`
+      };
+      return icons[id]||icons.compress;
+    }
+
+    const TOOLS=[
+      {id:'compress',cat:'Hujjat va PDF',title:'Rasmni kichraytirish va PDF qilish',desc:'Katta rasmni 200 KB gacha kichraytirib, bitta PDF qilib beradi'},
+      {id:'pdfmerge',cat:'Hujjat va PDF',title:'PDF fayllarni qo‘shish va kesish',desc:'2 ta PDFni bitta qiladi yoki kerakli betlarini kesib oladi'},
+      {id:'scanner',cat:'Rasm va QR',title:'Xira rasmni tiniq qog‘ozdek qilish',desc:'Qorong‘i tushgan hujjat rasmini oq-qora kserokopiyadek qiladi'},
+      {id:'obyektivka',cat:'Hujjat va PDF',title:'Obyektivka (Ma’lumotnoma) yasash',desc:'Ishga kirish uchun tayyor obyektivkani Word va PDF qilib beradi'},
+      {id:'ariza',cat:'Hujjat va PDF',title:'Tayyor Ariza va Tilxat yozish',desc:'Ishga kirish, ta’til, qarz tilxati va ijara shartnomasi tayyorlaydi'},
+      {id:'cv',cat:'Hujjat va PDF',title:'Ishga kirish uchun Rezyume (CV)',desc:'Xususiy kompaniyalarga topshirish uchun chiroyli zamonaviy rezyume'},
+      {id:'photo34',cat:'Rasm va QR',title:'Hujjatga 3x4 rasm tayyorlash',desc:'Oddiy rasmdan 3x4 rasm kesadi va A4 qog‘ozga 8 ta qilib teradi'},
+      {id:'sign',cat:'Rasm va QR',title:'Ekranda Imzo chizish',desc:'Barmoq bilan imzo qo‘ying — hujjatga qo‘yish uchun rasm olasiz'},
+      {id:'qr',cat:'Rasm va QR',title:'QR Kod yasash (Wi-Fi va Havola)',desc:'Wi-Fi paroli, Telegram yoki sayt uchun skanerlanadigan QR kod'},
+      {id:'utility',cat:'Pul va Kommunal',title:'Svet va Gaz to‘lovini hisoblash',desc:'2026-yilgi limit va tarif bo‘yicha necha so‘m chiqishini hisoblaydi'},
+      {id:'salary',cat:'Pul va Kommunal',title:'Oylik maosh va Soliqni hisoblash',desc:'12% soliqdan keyin qo‘lingizga qancha pul tegishini ko‘rsatadi'},
+      {id:'currency',cat:'Pul va Kommunal',title:'Valyuta kursi va Chegirma hisobi',desc:'Bugungi dollar/rubl kursi va do‘kondagi chegirma narxini hisoblaydi'},
+      {id:'loan',cat:'Pul va Kommunal',title:'Kredit to‘lovini hisoblash',desc:'Bankdan kredit olsangiz oyiga qancha to‘lashingizni ko‘rsatadi'},
+      {id:'text',cat:'Matn ishlari',title:'Lotin–Kirill va Matn tozalash',desc:'Yozuvni Lotin-Kirillga o‘giradi va so‘zlarni sanab beradi'}
+    ];
+    let activeCat='Hammasi';
+
+    function renderFilters(){
+      document.getElementById('cat-filters').innerHTML=['Hammasi','Hujjat va PDF','Rasm va QR','Pul va Kommunal','Matn ishlari'].map(c=>
+        `<button onclick="activeCat='${c}';renderFilters();renderBento()" class="px-4 py-2 rounded-full text-xs font-bold ${activeCat===c?'btn-3d py-2 px-4':'btn-3d-white py-2 px-4'}">${c}</button>`
+      ).join('');
+    }
+    function renderBento(){
+      const q=document.getElementById('tool-search').value.toLowerCase().trim();
+      const fl=TOOLS.filter(t=>(activeCat==='Hammasi'||t.cat===activeCat)&&(t.title.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)));
+      document.getElementById('bento-grid').innerHTML=fl.map(t=>`
+        <button onclick="openTool('${t.id}')" class="card-3d bento-3d p-5 text-left flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3.5"><div class="w-14 h-14 p-1.5 rounded-2xl bg-slate-100 border shadow-inner flex-shrink-0">${get3DIcon(t.id)}</div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-brand border border-blue-100">${t.cat}</span></div>
+            <h3 class="text-base font-extrabold text-ink mb-1.5">${t.title}</h3>
+            <p class="text-xs text-muted leading-relaxed font-medium">${t.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-brand"><span>Ochish va ishlatish</span><span class="w-6 h-6 rounded-full bg-blue-50 flex items-center justify-center">→</span></div>
+        </button>`).join('')||'<div class="col-span-full text-center py-10 text-sm font-bold text-muted">Topilmadi.</div>';
+    }
+    function openTool(id){
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('workspace-view').classList.remove('hidden');
+      document.getElementById('back-home-btn').classList.remove('hidden');
+      document.querySelectorAll('.tool-panel').forEach(p=>p.classList.add('hidden'));
+      document.getElementById('panel-'+id).classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(id==='qr') makeQR();
+    }
+    function goHome(){
+      document.getElementById('workspace-view').classList.add('hidden');
+      document.getElementById('back-home-btn').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function printDoc(id){
+      document.querySelectorAll('.print-active').forEach(el=>el.classList.remove('print-active'));
+      const t=document.getElementById(id); t.classList.add('print-active'); window.print();
+      setTimeout(()=>{t.classList.remove('print-active');scheduleTipAfterDownload();},500);
+    }
+    function exportWord(id,name){
+      const html=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style="font-family:'Times New Roman',serif;font-size:12pt;">${document.getElementById(id).innerHTML}</body></html>`;
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff',html],{type:'application/msword'})); a.download=name; a.click();
+      scheduleTipAfterDownload();
+    }
+    const fmtUZS=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';
+
+    // 1. RASM SIQISH
+    let compFiles=[];
+    function setTargetKB(kb){
+      document.getElementById('target-kb').value=kb;
+      document.querySelectorAll('.kb-p').forEach(b=>b.className=Number(b.dataset.kb)===kb?'kb-p px-3 py-1.5 rounded-xl text-xs font-bold bg-white shadow':'kb-p px-3 py-1.5 rounded-xl text-xs font-bold text-muted');
+    }
+    async function handleCompressImages(e){
+      const fs=Array.from(e.target.files); if(!fs.length)return;
+      const tKB=Number(document.getElementById('target-kb').value)||200; compFiles=[];
+      for(const f of fs) compFiles.push(await compressImg(f,tKB));
+      document.getElementById('compress-list').innerHTML=compFiles.map(c=>`
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border">
+          <div class="flex items-center gap-3"><img src="${c.url}" class="w-12 h-12 rounded-xl object-cover border"><div><div class="text-xs font-extrabold">${c.name}</div><div class="text-xs text-muted">${c.oldKB} KB → <b class="text-emerald-600">${c.newKB} KB</b></div></div></div>
+          <a href="${c.url}" download="${c.name}" onclick="scheduleTipAfterDownload()" class="btn-3d-white text-xs">Rasmni yuklab olish</a>
+        </div>`).join('');
+      document.getElementById('compress-pdf-bar').classList.remove('hidden');
+    }
+    function compressImg(file,tKB){
+      return new Promise(res=>{
+        const r=new FileReader(); r.onload=ev=>{
+          const img=new Image(); img.onload=()=>{
+            let maxD=1900,best='',kb=99999;
+            for(let s=0;s<5;s++){
+              const cv=document.createElement('canvas'); let w=img.width,h=img.height;
+              if(w>maxD||h>maxD){const k=maxD/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}
+              cv.width=w;cv.height=h; const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+              let lo=.15,hi=.94,u='';
+              for(let i=0;i<6;i++){const m=(lo+hi)/2,t=cv.toDataURL('image/jpeg',m); if(Math.round(t.length*.75/1024)<=tKB){u=t;lo=m;}else hi=m;}
+              best=u||cv.toDataURL('image/jpeg',.15); kb=Math.round(best.length*.75/1024);
+              if(kb<=tKB)break; maxD=Math.round(maxD*.7);
+            }
+            res({name:file.name.replace(/\.[^/.]+$/,'')+'_tezbitir.jpg',oldKB:Math.round(file.size/1024),newKB:kb,url:best});
+          }; img.src=ev.target.result;
+        }; r.readAsDataURL(file);
+      });
+    }
+    function downloadCompressedPDF(){
+      const {jsPDF}=window.jspdf, pdf=new jsPDF({unit:'mm',format:'a4'}); let done=0;
+      compFiles.forEach((c,i)=>{
+        const img=new Image(); img.onload=()=>{
+          if(i>0)pdf.addPage();
+          const pw=pdf.internal.pageSize.getWidth()-20,ph=pdf.internal.pageSize.getHeight()-20,k=Math.min(pw/img.width,ph/img.height);
+          pdf.addImage(c.url,'JPEG',10+(pw-img.width*k)/2,10+(ph-img.height*k)/2,img.width*k,img.height*k);
+          if(++done===compFiles.length){pdf.save('hujjat_tezbitir.pdf');scheduleTipAfterDownload();}
+        }; img.src=c.url;
+      });
+    }
+
+    // 2. PDF MERGE & SPLIT
+    let mergePDFs=[], splitPDFBytes=null, splitTotalPages=0;
+    function addMergePDFs(e){
+      Array.from(e.target.files).forEach(f=>mergePDFs.push(f));
+      document.getElementById('pdf-merge-list').innerHTML=mergePDFs.map((f,i)=>`<div class="flex justify-between items-center p-2 bg-slate-50 rounded-xl border"><span class="truncate font-bold">${i+1}. ${f.name}</span><button onclick="mergePDFs.splice(${i},1);addMergePDFs({target:{files:[]}})" class="text-rose-600 font-bold px-2">O‘chirish</button></div>`).join('');
+    }
+    async function executeMergePDF(){
+      if(mergePDFs.length<2)return alert('Kamida 2 ta PDF tanlang!');
+      const merged=await PDFLib.PDFDocument.create();
+      for(const f of mergePDFs){const src=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});(await merged.copyPages(src,src.getPageIndices())).forEach(p=>merged.addPage(p));}
+      saveBytes(await merged.save(),'birlashtirilgan_tezbitir.pdf');
+    }
+    async function loadSplitPDF(e){
+      const f=e.target.files[0]; if(!f)return;
+      splitPDFBytes=await f.arrayBuffer(); const doc=await PDFLib.PDFDocument.load(splitPDFBytes,{ignoreEncryption:true});
+      splitTotalPages=doc.getPageCount(); const inf=document.getElementById('pdf-split-info');
+      inf.textContent=`Fayl yuklandi. Jami ${splitTotalPages} ta bet bor.`; inf.classList.remove('hidden');
+    }
+    async function executeSplitPDF(){
+      if(!splitPDFBytes)return alert('Avval PDF tanlang!');
+      const idxs=new Set();
+      document.getElementById('pdf-split-pages').value.split(',').forEach(p=>{
+        const m=p.trim().match(/^(\d+)(?:-(\d+))?$/);
+        if(m){let a=+m[1],b=m[2]?+m[2]:a;for(let i=Math.min(a,b);i<=Math.max(a,b);i++)if(i>=1&&i<=splitTotalPages)idxs.add(i-1);}
+      });
+      if(!idxs.size)return alert('Bet raqamlarini to‘g‘ri yozing (1-3, 5)');
+      const src=await PDFLib.PDFDocument.load(splitPDFBytes,{ignoreEncryption:true}), out=await PDFLib.PDFDocument.create();
+      (await out.copyPages(src,Array.from(idxs))).forEach(p=>out.addPage(p));
+      saveBytes(await out.save(),'kesilgan_tezbitir.pdf');
+    }
+    function saveBytes(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;a.click();scheduleTipAfterDownload();}
+
+    // 3. KSEROKOPIYA
+    let scanImg=null, scanRot=0;
+    function loadScannerImage(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{scanImg=new Image();scanImg.onload=()=>{scanRot=0;renderScanner();};scanImg.src=ev.target.result;};r.readAsDataURL(f);}
+    function rotateScanner(){scanRot=(scanRot+90)%360;renderScanner();}
+    function renderScanner(){
+      if(!scanImg)return;
+      const cv=document.getElementById('scan-canvas'),ctx=cv.getContext('2d'),br=+document.getElementById('scan-bright').value,co=+document.getElementById('scan-contrast').value,mode=document.getElementById('scan-mode').value;
+      document.getElementById('scan-b-val').textContent=br; document.getElementById('scan-c-val').textContent=co;
+      const sc=Math.min(1,1400/Math.max(scanImg.width,scanImg.height)),w=Math.round(scanImg.width*sc),h=Math.round(scanImg.height*sc);
+      cv.width=scanRot%180===0?w:h; cv.height=scanRot%180===0?h:w;
+      ctx.save();ctx.translate(cv.width/2,cv.height/2);ctx.rotate(scanRot*Math.PI/180);ctx.drawImage(scanImg,-w/2,-h/2,w,h);ctx.restore();
+      if(mode==='orig')return;
+      const id=ctx.getImageData(0,0,cv.width,cv.height),d=id.data,cf=(259*(co+255))/(255*(259-co));
+      for(let i=0;i<d.length;i+=4){
+        let r=cf*(d[i]-128)+128+br,g=cf*(d[i+1]-128)+128+br,b=cf*(d[i+2]-128)+128+br;
+        if(mode==='bw'){let l=.299*r+.587*g+.114*b;l=l>165?255:(l<85?15:l);d[i]=d[i+1]=d[i+2]=l;}
+        else{d[i]=Math.max(0,Math.min(255,r));d[i+1]=Math.max(0,Math.min(255,g));d[i+2]=Math.max(0,Math.min(255,b));}
+      }
+      ctx.putImageData(id,0,0);
+    }
+    function downloadScan(fmt){
+      if(!scanImg)return alert('Avval rasm tanlang!');
+      const cv=document.getElementById('scan-canvas'),url=cv.toDataURL('image/jpeg',.9);
+      if(fmt==='jpg'){const a=document.createElement('a');a.href=url;a.download='tiniq_hujjat.jpg';a.click();}
+      else{const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:cv.width>cv.height?'l':'p',unit:'mm',format:'a4'}),pw=pdf.internal.pageSize.getWidth()-16,ph=pdf.internal.pageSize.getHeight()-16,k=Math.min(pw/cv.width,ph/cv.height);pdf.addImage(url,'JPEG',8+(pw-cv.width*k)/2,8+(ph-cv.height*k)/2,cv.width*k,cv.height*k);pdf.save('tiniq_hujjat.pdf');}
+      scheduleTipAfterDownload();
+    }
+
+    // 4. OBYEKTIVKA
+    let rels=[{rel:'Otasi',name:'Karimov Alisher',birth:'1970-y., Toshkent',job:'Muhandis',addr:'Toshkent sh.'}];
+    function renderRels(){
+      document.getElementById('rel-inputs').innerHTML=rels.map((r,i)=>`
+        <div class="p-2 bg-slate-50 rounded-xl border text-xs space-y-1 relative">
+          <button onclick="rels.splice(${i},1);renderRels()" class="absolute top-1.5 right-2 text-rose-600 font-bold">O‘chirish</button>
+          <div class="grid grid-cols-2 gap-1 pr-14"><input value="${r.rel}" oninput="rels[${i}].rel=this.value;pvRels()" placeholder="Kimingiz?" class="inp-3d py-1 text-xs"><input value="${r.name}" oninput="rels[${i}].name=this.value;pvRels()" placeholder="F.I.Sh." class="inp-3d py-1 text-xs"></div>
+          <div class="grid grid-cols-3 gap-1"><input value="${r.birth}" oninput="rels[${i}].birth=this.value;pvRels()" placeholder="Yili/joyi" class="inp-3d py-1 text-xs"><input value="${r.job}" oninput="rels[${i}].job=this.value;pvRels()" placeholder="Ish joyi" class="inp-3d py-1 text-xs"><input value="${r.addr}" oninput="rels[${i}].addr=this.value;pvRels()" placeholder="Manzil" class="inp-3d py-1 text-xs"></div>
+        </div>`).join(''); pvRels();
+    }
+    function addRelRow(){rels.push({rel:'',name:'',birth:'',job:'',addr:''});renderRels();}
+    function pvRels(){document.getElementById('pv-ob-relb').innerHTML=rels.map(r=>`<tr><td style="border:1px solid #000;padding:3px;">${r.rel}</td><td style="border:1px solid #000;padding:3px;">${r.name}</td><td style="border:1px solid #000;padding:3px;">${r.birth}</td><td style="border:1px solid #000;padding:3px;">${r.job}</td><td style="border:1px solid #000;padding:3px;">${r.addr}</td></tr>`).join('');}
+    function loadObPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=document.getElementById('pv-ob-img');im.src=ev.target.result;im.style.display='block';document.getElementById('pv-ob-ph').style.display='none';};r.readAsDataURL(f);}
+    function updateOb(){
+      [['ob-fullname','pv-ob-fn','Karimov Jasur Alisherovich'],['ob-role','pv-ob-role','2024-yildan: «Texno» MChJ dasturchisi'],['ob-by','pv-ob-by','1998-yil 15-may'],['ob-bp','pv-ob-bp','Toshkent sh.'],['ob-nat','pv-ob-nat','o‘zbek'],['ob-edu','pv-ob-edu','oliy'],['ob-uni','pv-ob-uni','2020-y. TATU'],['ob-spec','pv-ob-spec','Dasturiy injiniring'],['ob-lang','pv-ob-lang','rus, ingliz'],['ob-work','pv-ob-work','2016-2020 yy. - TATU talabasi']]
+      .forEach(([i,o,d])=>document.getElementById(o).textContent=document.getElementById(i).value.trim()||d);
+      document.getElementById('pv-ob-relt').textContent=(document.getElementById('ob-fullname').value.trim()||'Karimov Jasur Alisherovich')+'ning';
+    }
+    function fillDemoObyektivka(){
+      document.getElementById('ob-fullname').value='Karimov Jasur Alisherovich';document.getElementById('ob-role').value='2024-yil 10-yanvardan: «Texno» MChJ dasturchi';
+      document.getElementById('ob-by').value='1998-yil 15-may';document.getElementById('ob-bp').value='Toshkent shahri';document.getElementById('ob-uni').value='2020-y. TATU (kunduzgi)';
+      document.getElementById('ob-spec').value='Dasturiy injiniring';document.getElementById('ob-lang').value='rus, ingliz tillari';
+      document.getElementById('ob-work').value='2016-2020 yy. - TATU talabasi\n2020-2024 yy. - «Nuron» MChJ muhandisi'; updateOb();
+    }
+
+    // 5. ARIZA
+    function updateAriza(){
+      const t=document.getElementById('ar-type').value,to=document.getElementById('ar-to').value||'«Yulduz» MChJ direktori A. Valiyevga',fr=document.getElementById('ar-from').value||'S. Karimovdan',ex=document.getElementById('ar-extra').value||'menejer lavozimiga',d1=document.getElementById('ar-date').value||'20.12.2026',d2=document.getElementById('ar-date2').value||'20.03.2027';
+      let h='';
+      if(t==='hire'||t==='vacation'||t==='quit'){
+        const b=t==='hire'?`Meni ${d1} sanadan ${ex} ishga qabul qilishingizni so‘rayman.`:t==='vacation'?`Menga ${d1} sanadan ${d2} muddatga mehnat ta’tili berishingizni so‘rayman.`:`Meni ${d1} sanadan o‘z xohishimga ko‘ra ishdan ozod etishingizni so‘rayman.`;
+        h=`<div style="margin-left:52%;margin-bottom:40px;">${to}<br>${fr}</div><div style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:20px;">ARIZA</div><p style="text-indent:35px;text-align:justify;">${b}</p><div style="display:flex;justify-content:space-between;margin-top:60px;"><span>Sana: ${d1}</span><span>Imzo: _____________</span></div>`;
+      }else if(t==='debt'){
+        h=`<div style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:24px;">TILXAT</div><p style="text-indent:35px;text-align:justify;">Men, ${fr}, fuqaro ${to} dan <b>${ex}</b> miqdorida pul mablag‘ini qarz sifatida oldim. Ushbu qarzni ${d2} sanasiga qadar to‘liq qaytaraman.</p><div style="display:flex;justify-content:space-between;margin-top:60px;"><span>Sana: ${d1}</span><span>Imzo: _____________</span></div>`;
+      }else{
+        h=`<div style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:20px;">IJARA SHARTNOMASI</div><p><b>Ijaraga beruvchi:</b> ${fr} va <b>Ijaraga oluvchi:</b> ${to} kelishdilar:</p><p style="margin-top:10px;">1. Manzil va oylik to‘lov: <b>${ex}</b>.<br>2. Muddat: ${d1} dan ${d2} gacha.</p><div style="display:flex;justify-content:space-between;margin-top:60px;"><span>Ijaraga beruvchi: ________</span><span>Ijaraga oluvchi: ________</span></div>`;
+      }
+      document.getElementById('ar-sheet').innerHTML=h;
+    }
+
+    // 6. CV
+    function updateCV(){
+      document.getElementById('cv-side').style.background=document.getElementById('cv-color').value;
+      ['name','title','phone','city','email','bio','exp','edu'].forEach(k=>document.getElementById('pv-cv-'+k).textContent=document.getElementById('cv-'+k).value);
+      document.getElementById('pv-cv-skills').innerHTML=document.getElementById('cv-skills').value.split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span style="background:rgba(255,255,255,0.2);padding:2px 7px;border-radius:6px;font-size:11px;">${s}</span>`).join('');
+    }
+
+    // 7. 3x4 RASM
+    let img34=null;
+    function load34Photo(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{img34=new Image();img34.onload=draw34Preview;img34.src=ev.target.result;};r.readAsDataURL(f);}
+    function draw34Preview(){
+      const cv=document.getElementById('p34-canvas'),ctx=cv.getContext('2d'),is34=document.getElementById('p34-ratio').value==='3x4';
+      cv.width=is34?354:413;cv.height=is34?472:531;ctx.fillStyle='#FFF';ctx.fillRect(0,0,cv.width,cv.height);if(!img34)return;
+      const z=+document.getElementById('p34-zoom').value,ox=+document.getElementById('p34-x').value,oy=+document.getElementById('p34-y').value,sc=Math.max(cv.width/img34.width,cv.height/img34.height)*z,dw=img34.width*sc,dh=img34.height*sc;
+      ctx.drawImage(img34,(cv.width-dw)/2+ox,(cv.height-dh)/2+oy,dw,dh);
+    }
+    function download34Single(){if(!img34)return alert('Avval rasm tanlang!');const a=document.createElement('a');a.href=document.getElementById('p34-canvas').toDataURL('image/jpeg',.95);a.download='3x4_rasm.jpg';a.click();scheduleTipAfterDownload();}
+    function download34A4(){
+      if(!img34)return alert('Avval rasm tanlang!');
+      const src=document.getElementById('p34-canvas'),a4=document.createElement('canvas');a4.width=1654;a4.height=2339;
+      const ctx=a4.getContext('2d');ctx.fillStyle='#FFF';ctx.fillRect(0,0,a4.width,a4.height);
+      const pw=Math.round(src.width*2/3),ph=Math.round(src.height*2/3),gap=30,sx=(a4.width-(4*pw+3*gap))/2,sy=80;
+      for(let r=0;r<2;r++)for(let c=0;c<4;c++){const x=sx+c*(pw+gap),y=sy+r*(ph+gap);ctx.drawImage(src,x,y,pw,ph);ctx.strokeStyle='#CBD5E1';ctx.strokeRect(x,y,pw,ph);}
+      const a=document.createElement('a');a.href=a4.toDataURL('image/jpeg',.95);a.download='A4_8ta_rasm.jpg';a.click();scheduleTipAfterDownload();
+    }
+
+    // 8. IMZO
+    const signCv=document.getElementById('sign-canvas'),signCtx=signCv.getContext('2d'); let signing=false,signColor='#1D4ED8';
+    signCtx.lineWidth=3.5;signCtx.lineCap='round';signCtx.lineJoin='round';
+    function setSignColor(c){signColor=c;}
+    function clearSign(){signCtx.clearRect(0,0,signCv.width,signCv.height);}
+    function getSP(e){const r=signCv.getBoundingClientRect();return{x:(e.clientX-r.left)*(signCv.width/r.width),y:(e.clientY-r.top)*(signCv.height/r.height)};}
+    signCv.addEventListener('pointerdown',e=>{signing=true;const p=getSP(e);signCtx.beginPath();signCtx.moveTo(p.x,p.y);});
+    signCv.addEventListener('pointermove',e=>{if(!signing)return;const p=getSP(e);signCtx.strokeStyle=signColor;signCtx.lineTo(p.x,p.y);signCtx.stroke();});
+    window.addEventListener('pointerup',()=>signing=false);
+    function downloadSign(){const a=document.createElement('a');a.href=signCv.toDataURL('image/png');a.download='imzo_tezbitir.png';a.click();scheduleTipAfterDownload();}
+
+    // 9. QR
+    function toggleQRFields(){const m=document.getElementById('qr-mode').value;document.getElementById('qr-box-wifi').classList.toggle('hidden',m!=='wifi');document.getElementById('qr-box-url').classList.toggle('hidden',m==='wifi');}
+    function makeQR(){
+      const m=document.getElementById('qr-mode').value; let txt=document.getElementById('qr-text').value||'https://t.me/fle1ny';
+      if(m==='wifi')txt=`WIFI:T:WPA;S:${document.getElementById('qr-ssid').value};P:${document.getElementById('qr-pass').value};;`;
+      else if(m==='tel'&&!txt.startsWith('tel:'))txt='tel:'+txt;
+      const b=document.getElementById('qr-output');b.innerHTML='';
+      new QRCode(b,{text:txt,width:200,height:200,colorDark:document.getElementById('qr-color').value,colorLight:document.getElementById('qr-bg').value,correctLevel:QRCode.CorrectLevel.M});
+    }
+    function downloadQR(){const cv=document.querySelector('#qr-output canvas'),im=document.querySelector('#qr-output img'),a=document.createElement('a');a.href=cv?cv.toDataURL('image/png'):im.src;a.download='qr_tezbitir.png';a.click();scheduleTipAfterDownload();}
+
+    // 10. SVET & GAZ
+    function calcTiers(amt,tiers){
+      let rem=amt,prev=0,sum=0,lines=[];
+      for(const [lim,pr] of tiers){
+        if(rem<=0)break; const cap=lim===Infinity?rem:(lim-prev),used=Math.min(rem,cap),cost=used*pr; sum+=cost;
+        lines.push(`<div>${prev+1}–${lim===Infinity?'ko‘p':lim}: ${used} × ${pr} so‘m = <b>${fmtUZS(cost)}</b></div>`);
+        rem-=used;prev=lim;
+      } return{sum,html:lines.join('')};
+    }
+    function calcElectricity(){
+      const kwh=Math.max(0,+document.getElementById('el-kwh').value||0),k=document.getElementById('el-type').value==='stove'?.5:1;
+      const r=calcTiers(kwh,[[200,650*k],[500,900*k],[1000,1100*k],[5000,1600*k],[10000,1900*k],[Infinity,2200*k]]);
+      document.getElementById('el-total').textContent=fmtUZS(r.sum);document.getElementById('el-breakdown').innerHTML=r.html;
+    }
+    function calcGas(){
+      const m3=Math.max(0,+document.getElementById('gas-m3').value||0),lim=document.getElementById('gas-season').value==='winter'?500:100;
+      const r=calcTiers(m3,[[lim,1100],[2500,2000],[5000,2300],[10000,2700],[Infinity,3300]]);
+      document.getElementById('gas-total').textContent=fmtUZS(r.sum);document.getElementById('gas-breakdown').innerHTML=r.html;
+    }
+
+    // 11. OYLIK, 12. VALYUTA/CHEGIRMA, 13. KREDIT, 14. MATN
+    function calcSalary(){
+      const v=Math.max(0,+document.getElementById('sal-val').value||0),g=document.getElementById('sal-mode').value==='gross'?v:v/.88;
+      document.getElementById('sal-gross').textContent=fmtUZS(g);document.getElementById('sal-tax').textContent=fmtUZS(g*.12);document.getElementById('sal-net').textContent=fmtUZS(g*.88);
+    }
+    let ratesUSD={usd:1,uzs:12200,eur:.92,rub:88,kzt:495};
+    async function fetchRates(){
+      const b=document.getElementById('cur-badge');
+      for(const u of['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json','https://latest.currency-api.pages.dev/v1/currencies/usd.json']){
+        try{const r=await fetch(u);if(r.ok){const d=await r.json();if(d.usd?.uzs){ratesUSD=d.usd;b.textContent=`Jonli (${d.date})`;calcCurrency();return;}}}catch{}
+      }
+      b.textContent='Oflayn kurs';calcCurrency();
+    }
+    function calcCurrency(){
+      const a=+document.getElementById('cur-amt').value||0,f=document.getElementById('cur-from').value,t=document.getElementById('cur-to').value;
+      document.getElementById('cur-res').value=((a/(ratesUSD[f]||1))*(ratesUSD[t]||1)).toLocaleString('uz-UZ',{maximumFractionDigits:2})+' '+t.toUpperCase();
+    }
+    function calcDiscount(){
+      const p=+document.getElementById('disc-price').value||0,pct=+document.getElementById('disc-pct').value||0,s=p*pct/100;
+      document.getElementById('disc-final').textContent=fmtUZS(p-s);document.getElementById('disc-save').textContent=fmtUZS(s);
+    }
+    function calcLoan(){
+      const P=+document.getElementById('ln-amt').value||0,r=(+document.getElementById('ln-rate').value||0)/1200,n=+document.getElementById('ln-mon').value||1;
+      let m='',t=0;
+      if(r===0){t=P;m=fmtUZS(P/n);}
+      else if(document.getElementById('ln-type').value==='annuity'){const x=P*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);t=x*n;m=fmtUZS(x);}
+      else{const b=P/n;for(let i=0;i<n;i++)t+=b+(P-b*i)*r;m=fmtUZS(b+P*r)+' – '+fmtUZS(b+b*r);}
+      document.getElementById('ln-m').textContent=m;document.getElementById('ln-t').textContent=fmtUZS(t);document.getElementById('ln-o').textContent=fmtUZS(Math.max(0,t-P));
+    }
+    function updateTextStats(){
+      const t=document.getElementById('txt-area').value;
+      document.getElementById('st-c').textContent=t.length;
+      document.getElementById('st-w').textContent=t.trim()?t.trim().split(/\s+/).length:0;
+      document.getElementById('st-p').textContent=(t.length/1800).toFixed(1);
+    }
+    function runText(mode){
+      const el=document.getElementById('txt-area');let s=el.value;
+      if(mode==='clean')s=s.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+      else if(mode==='upper')s=s.toUpperCase();
+      else if(mode==='lower')s=s.toLowerCase();
+      else if(mode==='toCyr'){
+        s=s.replace(/[’‘ʻ`´]/g,"'");
+        [["O'","Ў"],["o'","ў"],["G'","Ғ"],["g'","ғ"],["Sh","Ш"],["SH","Ш"],["sh","ш"],["Ch","Ч"],["CH","Ч"],["ch","ч"],["Yo","Ё"],["yo","ё"],["Yu","Ю"],["yu","ю"],["Ya","Я"],["ya","я"],["Ts","Ц"],["ts","ц"]].forEach(([a,b])=>s=s.split(a).join(b));
+        s=s.replace(/(^|[\s\n.,!?;:("«аоуиэеёюяў])Ye/g,'$1Е').replace(/(^|[\s\n.,!?;:("«аоуиэеёюяў])ye/g,'$1е').replace(/(^|[\s\n.,!?;:("«аоуиэеёюяў])E/g,'$1Э').replace(/(^|[\s\n.,!?;:("«аоуиэеёюяў])e/g,'$1э');
+        const m={A:'А',B:'Б',D:'Д',E:'Е',F:'Ф',G:'Г',H:'Ҳ',I:'И',J:'Ж',K:'К',L:'Л',M:'М',N:'Н',O:'О',P:'П',Q:'Қ',R:'Р',S:'С',T:'Т',U:'У',V:'В',X:'Х',Y:'Й',Z:'З',a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з',"'":'ъ'};
+        s=s.split('').map(c=>m[c]||c).join('');
+      }else if(mode==='toLat'){
+        s=s.replace(/(^|[\s\n.,!?;:("«АОУИЭЕЁЮЯЎаоуиэеёюяўъь])Е/g,'$1Ye').replace(/(^|[\s\n.,!?;:("«АОУИЭЕЁЮЯЎаоуиэеёюяўъь])е/g,'$1ye');
+        const m={А:'A',Б:'B',В:'V',Г:'G',Д:'D',Е:'E',Ё:'Yo',Ж:'J',З:'Z',И:'I',Й:'Y',К:'K',Л:'L',М:'M',Н:'N',О:'O',П:'P',Р:'R',С:'S',Т:'T',У:'U',Ф:'F',Х:'X',Ц:'Ts',Ч:'Ch',Ш:'Sh',Щ:'Shch',Ъ:'’',Ы:'I',Ь:'',Э:'E',Ю:'Yu',Я:'Ya',Ў:'O‘',Қ:'Q',Ғ:'G‘',Ҳ:'H',а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ъ:'’',ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:'o‘',қ:'q',ғ:'g‘',ҳ:'h'};
+        s=s.split('').map(c=>m[c]!==undefined?m[c]:c).join('');
+      }
+      el.value=s;updateTextStats();
+    }
+    function copyMainText(){navigator.clipboard?.writeText(document.getElementById('txt-area').value);alert('Matn nusxalandi!');}
+
+    // INIT
+    document.querySelectorAll('.js-price').forEach(el=>el.textContent=BIZNES.xizmatNarxi);
+    document.getElementById('drop-icon-compress').innerHTML=get3DIcon('compress');
+    document.getElementById('banner-3d-icon').innerHTML=get3DIcon('ariza');
+    document.getElementById('tip-3d-icon').innerHTML=get3DIcon('salary');
+    renderFilters();renderBento();renderRels();updateAriza();updateCV();
+    calcElectricity();calcGas();calcSalary();calcDiscount();calcLoan();fetchRates();
+  </script>
+</body>
+</html>
